@@ -1,0 +1,4 @@
+interface:
+  display_name: "直播评论统计"
+  short_description: "从直播录屏提取评论、复核滚动重复、重算团队榜单并生成可追溯 Excel"
+  default_prompt: "用 $live-comment-analysis 复核指定场次录屏并生成 Excel。"
