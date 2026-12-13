@@ -1,0 +1,4 @@
+av>=19,<20
+rapidocr>=3.10,<4
+onnxruntime>=1.20,<2
+openpyxl>=3.1,<4

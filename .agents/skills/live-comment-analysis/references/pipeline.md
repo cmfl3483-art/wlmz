@@ -1,4 +1,4 @@
-# 分段与编号匹配 v2
+# 分段与编号匹配 v3
 
 在 Skill 目录执行，输入输出使用仓库外受限目录的绝对路径。先设置 umask 077。使用 Python 3、PyAV 19 和支持 libx264 的 FFmpeg 库。分段是视频轨分析副本，音频留在原片。保留原始视频，用原片复核证据。
 
@@ -23,3 +23,10 @@
 events.json 是整场去重后已确认评论的 JSON 数组。每条含 id、body 和 nickname_key。昵称按 NFKC 去空白，缺失、不可辨、多人折叠等不可归并者用 null。保留原文。仅在原帧证实尾部为 666 图标时传 confirmed_666_icon=true 和备选识别文本 alternates，备选也支持编号才允许剥离图标。匹配独立四或五位数字串，保留前导零。
 
 comments 按 ID 回填数字与命中编号。users 按整场昵称归并，唯一命中才取 team.code、name、org、zone，多编号列候选并复核。ungrouped 逐条保留在用户数据库，单一命中仅作线索，不进排名和去重人数。合并后核对用户数据库评论次数之和与独立评论数。历史获奖台账是独立资料源，不能以在库推定获奖。
+
+## 单次配置和复用
+
+- Gmail 必须在实际执行的会话中可读，发件人和可信下载域名来自用户授权。模型和下载站点需要环境允许访问。不要把邮箱凭据发到任务里。TEAM_CODES_URL 是原赛事服务全量 /api/share/codes 的安全地址，TEAM_SHARE_KEY 以私有方式提供。只有明文公网地址时改用 TEAM_SNAPSHOT 所指的私有快照，未设置时自动查找个人目录 ~/.config/live-comment-analysis/roster.json。
+- --snapshot 指向私有名录 JSON，字段 count、updated、rows。--previous 取上一实际场次导出的 metrics.json。--history 仅使用已核验的台账 JSON，含 pioneer_complete、first_complete 两个布尔值及 rows。每条含 type（先锋或首次达标）、code（字符串）、date（YYYY-MM-DD）、source（证据位置），可带 count、rank、note。缺少完整性依据时均用 false。只接受早于本场的记录，候选榜不能作为获奖库。上一场和历史资料不可用时不使用猜测值。
+- --decisions 输入以事件 ID 为键的 JSON 对象，每项必须含 reason，说明证据位置和结论。可改 actor、body、kind、confirmed_666_icon。合并时在较晚 ID 下写 merge_into 指向保留的较早 ID，禁止合并链。独立重发写 reason 及 witness。界面杂字写 kind 为排除。人工核准匿名评论则保留 actor 为空，kind 为评论。未核准不得删行。
+- 每日普通任务由代理调用 run.py，内部已串联切段、OCR、跨段跟踪、归队和报表。分步命令仅用于排查。每一帧检查评论区域的颜色变化，约每 400 毫秒进行基准 OCR，变化时加读并保留尾帧。上传报表时同时保留 proof 目录或提供受限证据包。不得将 OCR 采样次数描述成逐帧文字识别次数。
